@@ -6,7 +6,9 @@ The course never says what to buy. It has no referral links, no certificates and
 
 ## Open it
 
-Open `index.html` in a browser. No build step, no server, no account. Nothing leaves your device.
+**Read it online: https://antex808.github.io/zone808-course/**
+
+Or download the files and open `index.html` in a browser. No build step, no server, no account. Nothing leaves your device.
 
 ## What is inside
 
