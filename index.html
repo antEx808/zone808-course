@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zone808 Course</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0a0d20;color:#eef0f7;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:24px}h2{font-size:22px;line-height:1.3}h3{margin:22px 0 6px}button{font:inherit;color:inherit;background:#171d40;border:1px solid #4c3a86;border-radius:10px;padding:10px 14px;cursor:pointer}button:hover{border-color:#8b5cf6}
+.top{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}.on{background:#5b21b6}.l{display:block;width:100%;text-align:left;margin:6px 0}.box{border:1px solid #38306b;border-radius:12px;padding:10px 14px;margin:14px 0;background:#10152f}.box p{margin:4px 0}
+.m{color:#a9b2c8;font-size:14px}.ok{border-color:#34d399;background:#0d3a30}.bad{border-color:#f87171;background:#3d1620}summary{cursor:pointer;padding:10px 0;font-weight:600}li{margin:6px 0}
+</style></head><body><main id="a"></main>
+<script src="course-data.js"></script><script src="figures.js"></script><script src="walkthrough.js"></script>
+<script>
+(function () {
+  var C = window.COURSE, by = {}, lang = "en", cur = null, a = document.getElementById("a"); C.lessons.forEach(function (l) { by[l.id] = l; });
+  var T = function (o) { return o ? (o[lang] || o.en || "") : ""; }, E = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); };
+  var U = function (k) { return E(T(C.ui[k])); }, P = function (x) { return "<p>" + E(x) + "</p>"; }, order = [].concat.apply([], C.parts.map(function (p) { return p.lessons; }));
+  function box(h, x) { return x ? '<div class="box"><b>' + h + "</b>" + P(x) + "</div>" : ""; }
+  function list(h, x) { return x ? "<h3>" + h + "</h3><ul>" + x.map(function (y) { return "<li>" + E(y) + "</li>"; }).join("") + "</ul>" : ""; }
+  function top() { return '<div class="top"><h1>Zone808 Course</h1><span>' + ["en", "es", "zh"].map(function (g) { return '<button data-g="' + g + '" class="' + (g === lang ? "on" : "") + '">' + {en: "EN", es: "ES", zh: "中文"}[g] + "</button>"; }).join(" ") + "</span></div>"; }
+  function home() { cur = null; a.innerHTML = top() + '<button class="l" data-l="' + C.start[0] + '">' + U("startH") + " →</button>" + C.parts.map(function (p, i) { return "<details" + (i ? "" : " open") + "><summary>" + U("part") + " " + (i + 1) + ". " + E(T(p.t)) + "</summary>" + p.lessons.map(function (id) { return '<button class="l" data-l="' + id + '">' + E(T(by[id].t)) + "</button>"; }).join("") + "</details>"; }).join("") + '<p class="m">' + U("foot") + "</p>"; }
+  function open(id) {
+    cur = id; var l = by[id], c = T(l.c), h = top() + '<button data-home="1">←</button><h2>' + E(T(l.t)) + "</h2>";
+    if (c) {
+      h += "<p><b>" + U("goal") + "</b> " + E(c.goal) + "</p>" + c.body.map(P).join("");
+      if (c.help) h += '<div class="box"><b>' + E(c.help.title) + "</b>" + c.help.items.map(function (x) { return "<p><b>" + E(x.where) + "</b><br>" + E(x.text) + "</p>"; }).join("") + "</div>";
+      if (c.walk) h += c.walk.map(function (w, i) { return "<h3>" + (i + 1) + ". " + E(w.title) + "</h3><p><b>" + U("see") + ":</b> " + E(w.see) + "</p><p><b>" + U("means") + ":</b> " + E(w.means) + "</p><p><b>" + U("notproof") + ":</b> " + E(w.not_proof) + "</p>"; }).join("");
+      if (l.scene) h += '<div class="box"><b>' + U("scene") + '</b><p class="m">' + U("sceneSub") + '</p><div data-s="' + l.scene + '"></div></div>';
+      if (c.steps) h += "<h3>" + U("steps") + "</h3><ol>" + c.steps.map(function (s) { return "<li>" + E(s.do) + (s.stop ? "<br><b>" + U("stop") + "</b> " + E(s.stop) : "") + "</li>"; }).join("") + "</ol>";
+      h += list(U("check"), c.checklist) + box(U("example"), c.example) + (c.figures || []).map(function (_, i) { return '<div data-f="' + i + '" style="margin:14px 0"></div>'; }).join("") + list(U("know"), c.know) + list(U("dont"), c.dont) + (c.question ? "<p><b>" + E(c.question) + "</b></p>" : "") + box(U("mistake"), c.mistake) + box(U("notell"), c.notell);
+      if (c.terms) h += "<h3>" + U("terms") + "</h3>" + c.terms.map(function (t) { return "<p><b>" + E(t[0]) + "</b>: " + E(t[1]) + "</p>"; }).join("");
+    } else h += T(l.body).map(function (x) { return "<p>" + x + "</p>"; }).join("");   // the earlier lessons carry <b> in our own text
+    h += l.quiz.map(function (q, i) { return '<div class="box" data-q="' + i + '"><b>' + E(T(q.q)) + "</b>" + q.a.map(function (x, k) { return '<button class="l" data-a="' + k + '">' + E(T(x)) + "</button>"; }).join("") + '<p class="m" hidden>' + E(T(q.why)) + "</p></div>"; }).join("");
+    var s = C.start.indexOf(id), n = s >= 0 && s < C.start.length - 1 ? C.start[s + 1] : order[order.indexOf(id) + 1];
+    a.innerHTML = h + (n ? '<button class="l" data-l="' + n + '">' + E(T(by[n].t)) + " →</button>" : "") + '<p class="m">' + U("foot") + "</p>";
+    var w = C.words[lang] || {}; if (window.Z8Figure) { Z8Figure.text = Object.assign({quote: "SOL side"}, w.figure); a.querySelectorAll("[data-f]").forEach(function (d) { Z8Figure(d, c.figures[+d.dataset.f]); }); }
+    if (window.Z8Walk) { Z8Walk.text = w.scene || {}; a.querySelectorAll("[data-s]").forEach(function (d) { Z8Walk(d, d.dataset.s); }); }
+    window.scrollTo(0, 0);
+  }
+  a.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; var d = b.dataset;
+    if (d.g) { lang = d.g; document.documentElement.lang = lang; cur ? open(cur) : home(); } else if (d.home) home(); else if (d.l) open(d.l);
+    else if (d.a) { var q = b.closest("[data-q]"), ok = by[cur].quiz[+q.dataset.q].ok; q.querySelectorAll("[data-a]").forEach(function (x) { x.disabled = true; if (+x.dataset.a === ok) x.classList.add("ok"); }); if (+d.a !== ok) b.classList.add("bad"); q.querySelector("p").hidden = false; }
+  });
+  home();
+})();
+</script></body></html>
